@@ -85,7 +85,7 @@ export const userRegister = mutationField('userRegister', {
 })
 ~~~~
 
-We set the type as UserLoginPayload because we need to be able to return a `User` and a `token`, and our args as the username and password. Both of these fields are essential to register, so we set them as required. After this, we can add our resolver fields to our mutations.
+The type is set as `UserLoginPayload` because we need to be able to return a `User` and a `token`, and our args as the username and password. Both of these fields are essential to register, so we set them as required. After this, we add a resolver to the mutations.
 
 ~~~~
 export const userLogin = mutationField('userLogin', {
@@ -127,7 +127,7 @@ const { password, ...user } = (await context.prisma.users({
       }))[0]
 ~~~~
 
-Here, we're trying to get the login of the user. `await context.prisma.users({where: {userName: args.username}` checks to see if a user returns from the database, storing the information in `password, ...user`. As you'll see later, we've separated these values so that the password isn't included in the JSON Web Token data. `...user` is called a spreader, and picks up any of the remaining data that `password` does not. Because we are querying on a field that returns multiple values, we need to specify that we're only interested in the 0th element, so that we do not set `user` equal to an array.
+Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` checks to see if a user returns from the database, storing the information in `password, ...user`. As you'll see later, we've separated these values so that the password isn't included in the JSON Web Token data. `...user` is using a spreader, and picks up any of the remaining `User` data that `password` does not. Because we are querying on a field that returns multiple values in an array, we need to specify that we're only interested in the 0th element (the only element that should return because `userName`s are unique), so that `user` is not set equal to an array.
 
 ~~~~
 var validpass = await bcrypt.compareSync(args.password, password)
@@ -143,7 +143,7 @@ var validpass = await bcrypt.compareSync(args.password, password)
 
 We use bcrypt to compare to see if our password values are equal. If the passwords match, a JWT is generated using our JWT secret and data from `user`. If we did not remove the password data beforehand, it would have been returned with the user data 😱! Though at last, we're now returning the `user` data along with the JWT!
 
-The process for creating a user is relatively similar.
+The process for registration is relatively similar.
 
 ~~~~
 export const userRegister = mutationField('userRegister', {
@@ -195,7 +195,7 @@ const userList = await context.prisma.users({
       }
 ~~~~
 
-Previously, we queried to see if an email existed. This is relatively the same, only now we are throwing an error if something is returned, because we want all of the email addresses used to be unique.
+Previously, we queried to see if an email existed. This is relatively the same, only now we are throwing an error if something is returned, because all of the email addresses should be unique.
 
 ~~~~
 var hash = bcrypt.hashSync(args.password, 10)
@@ -207,7 +207,7 @@ var hash = bcrypt.hashSync(args.password, 10)
       })
 ~~~~
 
-Now we create a hash using the password passed into the form and bcrypt- 10 is the salt length we want to generate. After that, we use the `createUser` mutation to create a new user using the passed in arguments and the newly hashed password.
+We create a hash using the password passed into the form and bcrypt, passing in the password and the salt length we want to generate. After that, the `createUser` mutation creates a new user using the passed in arguments and newly hashed password.
 
 ~~~~
 const token = jwt.sign(register, config.jwt.JWT_SECRET)
