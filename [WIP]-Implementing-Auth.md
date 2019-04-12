@@ -3,50 +3,12 @@ Using GraphQL Nexus
 Assuming the rest of the application is set up
 Assuming basic knowledge of GraphQL Nexus
 
+# Summary
+Using GraphQL Nexus, we can set up authentication for our application. This includes allowing a user to log in and register, and being able to store and use a token. We will go over creating a payload, creating our JWT secret, and setting up our login and signup mutations to properly store the authorization headers.
+
 # Backend
-### 1. Adjusting the definition of prismafields
 
-~~~~
-export const User = prismaObjectType({
-  name: 'User',
-  definition: t => {
-    t.prismaFields([*])
-  },
-})
-~~~~
-
-The code above allows for every field to be queried for. We don't want anyone querying for our user's passwords, so we remove the password field and specify what elements are queryable from User.
-
-~~~~
-export const User = prismaObjectType({
-  name: 'User',
-  definition: t => {
-    t.prismaFields([
-      'id',
-      'userName',
-      'email',
-      'ownedBooks',
-      'recordingVersions',
-    ])
-  },
-})
-~~~~
-
-Now we are only allowing queries for `id`, `userName`, `email`, `ownedBooks`, and `recordingVersions`.
-
-### 2. Creating our JWT Secret
-Before we start on anything else, we can set up our JWT secret. In `config.ts`, the following was added:
-
-~~~~
-export default {
-  ...
-  jwt: {
-    JWT_SECRET: 'super-secret',
-  },
-}
-~~~~
-
-### 3. Creating the Payload
+### 1. Creating the Payload
 In order for us to properly return the token and user information to the requester, we need to set up a payload to handle that for us.
 
 ~~~~
@@ -63,7 +25,19 @@ export const UserLoginPayload = objectType({
 
 What we're doing here is creating an object type named `userLoginPayload`. We define the type as being able to return the already created `User` field, along with a token. 
 
-### 4. Setting up the Login and Signup Mutations
+### 2. Creating our JWT Secret
+Now we can set up our JWT secret. In `config.ts`, the following was added:
+
+~~~~
+export default {
+  ...
+  jwt: {
+    JWT_SECRET: 'super-secret',
+  },
+}
+~~~~
+
+### 3. Setting up the Login and Signup Mutations
 
 To set up user registration and login, we create a new mutation field.
 
@@ -96,11 +70,11 @@ export const userLogin = mutationField('userLogin', {
   },
   resolve: async (root, args, context, info) => {
     try {
-      const { password, ...user } = (await context.prisma.users({
+      const { password, ...user } = await context.prisma.user({
         where: {
           userName: args.username,
         },
-      }))[0]
+      })
       var validpass = await bcrypt.compareSync(args.password, password)
       if (validpass) {
         const token = jwt.sign(user, config.jwt.JWT_SECRET)
@@ -120,11 +94,11 @@ export const userLogin = mutationField('userLogin', {
 We've added our resolver. This is a lot of information, so let's break it up into pieces.
 
 ~~~~
-const { password, ...user } = (await context.prisma.users({
+const { password, ...user } = await context.prisma.user({
         where: {
           userName: args.username,
         },
-      }))[0]
+      })
 ~~~~
 
 Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` checks to see if a user returns from the database, storing the information in `password, ...user`. As you'll see later, we've separated these values so that the password isn't included in the JSON Web Token data. `...user` is using a spreader, and picks up any of the remaining `User` data that `password` does not. Because we are querying on a field that returns multiple values in an array, we need to specify that we're only interested in the 0th element (the only element that should return because `userName`s are unique), so that `user` is not set equal to an array.
