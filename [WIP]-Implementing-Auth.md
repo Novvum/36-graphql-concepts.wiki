@@ -14,7 +14,19 @@ yarn add jsonwebtoken
 ~~~~
 Now you're ready to get started✨
 
-### 2. Creating the Payload 🚚
+### 2. Creating our JWT Secret 🗝️
+Now we can set up our JWT secret. In our `config.ts` file, the following was added:
+
+~~~~
+export default {
+  ...
+  jwt: {
+    JWT_SECRET: 'super-secret',
+  },
+}
+~~~~
+
+### 3. Creating the Payload 🚚
 In order for us to properly return the token and user information to the requester, we need to set up a payload.
 
 ~~~~
@@ -30,18 +42,6 @@ export const UserLoginPayload = objectType({
 ~~~~
 
 What we're doing here is creating an object type named `userLoginPayload`. We define the type as being able to return the already created `User` field, along with the token that will be generated when the user registers or logs in. 
-
-### 3. Creating our JWT Secret 🗝️
-Now we can set up our JWT secret. In our `config.ts` file, the following was added:
-
-~~~~
-export default {
-  ...
-  jwt: {
-    JWT_SECRET: 'super-secret',
-  },
-}
-~~~~
 
 ### 4. Setting up the Login and Signup Mutations 🚪🚶
 
@@ -314,4 +314,4 @@ const GET_USER = gql`
 
 
 # Conclusion
-And with that, your authentication is now set up! If you have any questions or suggestions, feel free to reach out at -link here-. 
+And with that, your authentication is now set up! We have now created resolvers to return the desired payload, and   can query for the current logged in user anywhere in the application. If you have any questions or suggestions, feel free to reach out at -link here-. 
