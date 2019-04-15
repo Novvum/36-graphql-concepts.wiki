@@ -201,7 +201,43 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
       }
 ~~~~
 
-The payload is generated and returned in the same way as the user login, and our backend authentication is now complete!
+The payload is generated and returned in the same way as the user login.
+
+### 5. Creating a getUser Query
+Our user can now log in and register- but now, we want to be able to get their information from any part of the app we want, with as little hassle as possible.
+
+Let's start out by adding the current user to the context.
+~~~~
+export interface Context {
+  prisma: Prisma
+  currentUser: User
+}
+
+export default async ({ req }) => {
+  const currentUser = await getUser(
+    req.get('Authorization'),
+    config.jwt,
+    prisma,
+  )
+  return {
+    prisma,
+    currentUser
+  }
+}
+~~~~
+
+Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`.
+Then, with  `req.get('Authorization')`, we grab the token out of the header and return it.
+
+~~~~
+t.string('getCurrentUser', {
+  resolve: async (root, args, context, info) => {
+    return context.prisma.user
+  },
+})
+~~~~
+
+In our queries file, we can create a new query, `getCurrentUser`. This returns the value of what we got in our `Context` function, making it so we can now easily query for whatever user is currently logged in!
 
 # Frontend
 
@@ -222,7 +258,7 @@ const SIGNUP_MUTATION = gql`
 `;
 ~~~~
 
-Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in and email and password while returning any desired information.
+Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in an email and password while returning any desired information.
 
 ~~~~
 <Mutation
@@ -233,7 +269,7 @@ Here is a simple signup mutation that creates a new user when the form is submit
 </Mutation>
 ~~~~  
 
-Next, we can add this mutation to our `Mutation` component provided by `react-apollo`. When the mutation is completed, we call a function called `_confirm`.
+Next, we can add the signup mutation to our `Mutation` component provided by `react-apollo`. When the mutation is completed, we call the function `_confirm`.
 
 ~~~~
 _confirm = async data => {
@@ -268,6 +304,19 @@ const authLink = setContext(async (_, { headers }) => {
 });
 ~~~~
 We are using `apollo-link-context`'s `setContext` function to set the headers of our application. We are getting our authorization token from `AsyncStorage` and then storing it in our header.
+
+### 3. Querying for User Info
+Because of all of our hard work, we can query for the user's information anywhere we want in the app- Yep, it's that simple!
+
+~~~~
+const GET_USER = gql`
+  query getUser {
+    viewer {
+      id
+    }
+  }
+`;
+~~~~
 
 
 # Conclusion
