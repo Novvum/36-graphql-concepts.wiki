@@ -1,15 +1,31 @@
 (WORK IN PROGRESS)
 Using GraphQL Nexus
+
 Assuming the rest of the application is set up
+
 Assuming basic knowledge of GraphQL Nexus
 
 # Summary
-Using GraphQL Nexus, we can set up authentication for our application. This includes allowing a user to log in and register, and being able to store and use a token. We will go over creating a payload, creating our JWT secret, and setting up our login and signup mutations to properly store the authorization headers.
+You've finished coding the skeleton for your application, but it's missing one thing- authentication. Using JSON Web Tokens and Bcrypt, we can add secure authentication. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using GraphQL Nexus. 
+
+We will allow a user to log in and register, along with storing and using a token. We will go over creating a payload, creating our JWT secret, and setting up our login and signup mutations to properly store the authorization headers.
 
 # Backend
 
-### 1. Creating the Payload
-In order for us to properly return the token and user information to the requester, we need to set up a payload to handle that for us.
+### 1. Installing Our Tools
+First thing's first, we need to install all of the tools we'll be using.
+~~~~
+yarn add bcrypt
+yarn add jsonwebtoken
+~~~~
+
+If you don't have GraphQL Nexus and would like to install it,
+~~~~
+yarn add nexus graphql
+~~~~
+
+### 2. Creating the Payload
+In order for us to properly return the token and user information to the requester, we need to set up a payload.
 
 ~~~~
 export const UserLoginPayload = objectType({
@@ -25,7 +41,7 @@ export const UserLoginPayload = objectType({
 
 What we're doing here is creating an object type named `userLoginPayload`. We define the type as being able to return the already created `User` field, along with a token. 
 
-### 2. Creating our JWT Secret
+### 3. Creating our JWT Secret
 Now we can set up our JWT secret. In `config.ts`, the following was added:
 
 ~~~~
@@ -81,7 +97,7 @@ export const userLogin = mutationField('userLogin', {
         return {
           user: user,
           token,
-        } as any
+        }
       }
       return null
     } catch (e) {
@@ -110,7 +126,7 @@ var validpass = await bcrypt.compareSync(args.password, password)
         return {
           user: user,
           token,
-        } as any
+        }
       }
       return null
 ~~~~
@@ -147,7 +163,7 @@ export const userRegister = mutationField('userRegister', {
       return {
         user: register,
         token: token,
-      } as any
+      }
     } catch (e) {
       console.log(e)
       return null
@@ -188,7 +204,10 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
       return {
         user: register,
         token: token,
-      } as any
+      }
 ~~~~
 
 Finally, we can generate and return a token in the same way as the user login.
+
+# Conclusion
+And with that, your authentication is now set up! If you have any questions or suggestions, feel free to reach out at -link here-. 
