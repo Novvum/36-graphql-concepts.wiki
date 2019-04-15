@@ -1,10 +1,4 @@
 (WORK IN PROGRESS)
-Using GraphQL Nexus
-
-Assuming the rest of the application is set up
-
-Assuming basic knowledge of GraphQL Nexus
-
 # Summary
 You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using JSON Web Tokens and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using GraphQL Nexus. 
 
