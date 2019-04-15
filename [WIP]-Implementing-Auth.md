@@ -8,7 +8,7 @@ Assuming basic knowledge of GraphQL Nexus
 # Summary
 You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using JSON Web Tokens and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using GraphQL Nexus. 
 
-Our application will include allowing a user to log in and register, along with storing and using a token. We will go over creating a payload, creating our JWT secret, and setting up login and signup mutations to properly store authorization headers.
+Our application will include allowing a user to log in and register, along with storing and using a token. We will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly store authorization headers.
 
 # Backend
 
@@ -113,7 +113,7 @@ const { password, ...user } = await context.prisma.user({
       })
 ~~~~
 
-Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` gets our `User` information from the database, storing the information in `password, ...user`. We've separated these values so that the password isn't included in our `user` variable, along with the JSON Web Token data.
+Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` gets our `User` information from the database, storing the information in `password, ...user`. We've separated the password so it wont be included in our `user` variable or the JSON Web Token data.
 
 ~~~~
 var validpass = await bcrypt.compareSync(args.password, password)
@@ -146,13 +146,12 @@ export const userRegister = mutationField('userRegister', {
         },
       })
       if (userList[0]) {
-        throw new Error('ERROR: Email already used.')
+        throw new Error('ERROR: Username already used.')
       }
       var hash = bcrypt.hashSync(args.password, 10)
 
       const { password, ...register } = await context.prisma.createUser({
         userName: args.username,
-        email: args.username,
         password: hash,
       })
       const token = jwt.sign(register, config.jwt.JWT_SECRET)
@@ -177,18 +176,17 @@ const userList = await context.prisma.users({
         },
       })
       if (userList[0]) {
-        throw new Error('ERROR: Email already used.')
+        throw new Error('ERROR: Username already used.')
       }
 ~~~~
 
-Previously, we queried to see if an email existed. This is relatively the same, only now we are throwing an error if something is returned, because all email addresses should be unique.
+Previously, we queried to see if an username existed. This is relatively the same, only now we are throwing an error if something is returned, because each username should be unique.
 
 ~~~~
 var hash = bcrypt.hashSync(args.password, 10)
 
       const { password, ...register } = await context.prisma.createUser({
         userName: args.username,
-        email: args.username,
         password: hash,
       })
 ~~~~
