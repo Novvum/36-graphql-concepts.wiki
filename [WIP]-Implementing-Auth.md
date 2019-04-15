@@ -7,7 +7,7 @@ Our application will include allowing a user to log in and register, along with 
 # Backend
 
 ### 1. Installing Our Tools 🛠
-First thing's first, we'll need to install our tools!
+First thing's first, we'll need to install Bcrypt and Json Web Tokens!
 ~~~~
 yarn add bcrypt
 yarn add jsonwebtoken
@@ -15,7 +15,7 @@ yarn add jsonwebtoken
 Now you're ready to get started✨
 
 ### 2. Creating our JWT Secret 🗝️
-Now we can set up our JWT secret. In our `config.ts` file, the following was added:
+We can set up our JWT secret- in our `config.ts` file, the following was added:
 
 ~~~~
 export default {
@@ -41,7 +41,7 @@ export const UserLoginPayload = objectType({
 })
 ~~~~
 
-What we're doing here is creating an object type named `userLoginPayload`. We define the type as being able to return the already created `User` field, along with the token that will be generated when the user registers or logs in. 
+What we're doing here is creating an object type named `userLoginPayload`. We define the type as being able to return our `User` field, along with the token that will be generated when the user registers or logs in. 
 
 ### 4. Setting up the Login and Signup Mutations 🚪🚶
 
@@ -65,7 +65,7 @@ export const userRegister = mutationField('userRegister', {
 })
 ~~~~
 
-We can set the type to `UserLoginPayload` to return our `User` and a `token`, and our arguments as the username and password to collect from a form in the frontend. Both of these fields are essential to register, so we set them as required. After this, a resolver is added to the mutations.
+We can set the type to `UserLoginPayload` to return the `User` and a `token`, and our arguments are the username and password collected from a form in the frontend. Both of these fields are essential to register, so we set them as required. After this, a resolver is added to the mutations.
 
 ~~~~
 export const userLogin = mutationField('userLogin', {
@@ -185,7 +185,7 @@ var hash = bcrypt.hashSync(args.password, 10)
       })
 ~~~~
 
-We hash the password passed into the form using bcrypt, passing in the password and the salt length we want to generate. After that, the `createUser` mutation creates a new user using the passed in arguments and newly hashed password.
+We hash the password passed into the form using bcrypt, passing in the password and the salt length we want to generate. After that, the `createUser` mutation makes a new user with our username and newly hashed password.
 
 ~~~~
 const token = jwt.sign(register, config.jwt.JWT_SECRET)
@@ -198,6 +198,7 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
 The payload is generated and returned in the same way as the user login.
 
 ### 5. Creating a getUser Query 👶
+
 Our user can now log in and register- but now, we want to be able to get their information from any part of the app we want, with as little hassle as possible.
 
 Let's start out by adding the current user to the context.
@@ -221,7 +222,7 @@ export default async ({ req }) => {
 ~~~~
 
 Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`.
-Then, with  `req.get('Authorization')`, we grab the token out of the header and return it.
+Then, with `req.get('Authorization')`, we grab the token out of the header and return it.
 
 ~~~~
 t.string('getCurrentUser', {
@@ -231,7 +232,7 @@ t.string('getCurrentUser', {
 })
 ~~~~
 
-In our queries file, we can create a new query, `getCurrentUser`. This returns the value of what we got in our `Context` function, making it so we can now easily query for whatever user is currently logged in!
+We can create a new query, `getCurrentUser`- this returns the value of what we got in our `Context` function, making it so we can now easily query for whatever user is currently logged in!
 
 # Frontend
 
@@ -240,8 +241,8 @@ Now that our backend is complete, we can implement a simple frontend solution us
 
 ~~~~
 const SIGNUP_MUTATION = gql`
-  mutation UserRegister($email: String!, $password: String!) {
-    userRegister(username: $email, password: $password) {
+  mutation UserRegister($username: String!, $password: String!) {
+    userRegister(username: $username, password: $password) {
       user {
         id
         userName
@@ -252,7 +253,7 @@ const SIGNUP_MUTATION = gql`
 `;
 ~~~~
 
-Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in an email and password while returning any desired information.
+Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in an username and password while returning any desired information.
 
 ~~~~
 <Mutation
