@@ -8,7 +8,7 @@ Assuming basic knowledge of GraphQL Nexus
 # Summary
 You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using JSON Web Tokens and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using GraphQL Nexus. 
 
-Our application will include allowing a user to log in and register, along with storing and using a token. We will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly store authorization headers.
+Our application will include allowing a user to log in and register, along with storing and using a token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly store authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
 
 # Backend
 
@@ -203,7 +203,7 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
 
 The payload is generated and returned in the same way as the user login.
 
-### 5. Creating a getUser Query
+### 5. Creating a getUser Query 👶
 Our user can now log in and register- but now, we want to be able to get their information from any part of the app we want, with as little hassle as possible.
 
 Let's start out by adding the current user to the context.
@@ -241,7 +241,7 @@ In our queries file, we can create a new query, `getCurrentUser`. This returns t
 
 # Frontend
 
-### 1. Login and Registration
+### 1. Login and Registration 💎
 Now that our backend is complete, we can implement a simple frontend solution using the resolvers we created in the backend.
 
 ~~~~
@@ -290,7 +290,7 @@ What our `_confirm` function does is take the `data` we were returned from our m
 
 The process for logging in is extremely similar, we would just swap out our `SIGNUP_MUTATION` with our `LOGIN_MUTATION`. 
 
-### 2. Inserting the token into the header
+### 2. Inserting the token into the header 💯
 
 ~~~~
 const authLink = setContext(async (_, { headers }) => {
@@ -305,7 +305,7 @@ const authLink = setContext(async (_, { headers }) => {
 ~~~~
 We are using `apollo-link-context`'s `setContext` function to set the headers of our application. We are getting our authorization token from `AsyncStorage` and then storing it in our header.
 
-### 3. Querying for User Info
+### 3. Querying for User Info 🙆
 Because of all of our hard work, we can query for the user's information anywhere we want in the app- Yep, it's that simple!
 
 ~~~~
