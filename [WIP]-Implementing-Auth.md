@@ -203,5 +203,72 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
 
 The payload is generated and returned in the same way as the user login, and our backend authentication is now complete!
 
+# Frontend
+
+### 1. Login and Registration
+Now that our backend is complete, we can implement a simple frontend solution using the resolvers we created in the backend.
+
+~~~~
+const SIGNUP_MUTATION = gql`
+  mutation UserRegister($email: String!, $password: String!) {
+    userRegister(username: $email, password: $password) {
+      user {
+        id
+        userName
+      }
+      token
+    }
+  }
+`;
+~~~~
+
+Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in and email and password while returning any desired information.
+
+~~~~
+<Mutation
+    mutation={SIGNUP_MUTATION}
+    onCompleted={data => _confirm(data)}
+  >
+...
+</Mutation>
+~~~~  
+
+Next, we can add this mutation to our `Mutation` component provided by `react-apollo`. When the mutation is completed, we call a function called `_confirm`.
+
+~~~~
+_confirm = async data => {
+  const { token } = data.userLogin;
+  this._saveUserData(token);
+};
+
+_saveUserData = async token => {
+  try {
+    await AsyncStorage.setItem(AUTH_TOKEN, token);
+  } catch (e) {
+    console.log("ERROR: ", e);
+  }
+};
+~~~~
+
+What our `_confirm` function does is take the `data` we were returned from our mutation and extracts the token from it, passing it to `_saveUserData`. This function stores the `token` in `AsyncStorage` (if you're not developing using Native, the token would be stored in `LocalStorage`). 
+
+The process for logging in is extremely similar, we would just swap out our `SIGNUP_MUTATION` with our `LOGIN_MUTATION`. 
+
+### 2. Inserting the token into the header
+
+~~~~
+const authLink = setContext(async (_, { headers }) => {
+  const token = await AsyncStorage.getItem(AUTH_TOKEN);
+  return {
+    headers: {
+      ...headers,
+      authorization: token ? `Bearer ${token}` : ""
+    }
+  };
+});
+~~~~
+We are using `apollo-link-context`'s `setContext` function to set the headers of our application. We are getting our authorization token from `AsyncStorage` and then storing it in our header.
+
+
 # Conclusion
 And with that, your authentication is now set up! If you have any questions or suggestions, feel free to reach out at -link here-. 
