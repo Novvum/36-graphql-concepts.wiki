@@ -49,7 +49,7 @@ export default {
 }
 ~~~~
 
-### 3. Setting up the Login and Signup Mutations 🚪🚶
+### 4. Setting up the Login and Signup Mutations 🚪🚶
 
 To set up user registration and login, we create a new mutation field.
 
@@ -203,9 +203,7 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
       }
 ~~~~
 
-Finally, we can generate and return the payload in the same way as the user login.
-
-#Frontend
+The payload is generated and returned in the same way as the user login, and our backend authentication is now complete!
 
 # Conclusion
 And with that, your authentication is now set up! If you have any questions or suggestions, feel free to reach out at -link here-. 
