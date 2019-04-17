@@ -196,7 +196,7 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
 
 The payload is generated and returned in the same way as the user login.
 
-### 5. Adding User to the Context 👶
+### 5. Adding User to the Context 🧮
 
 Our user can now log in and register! Now we can create a query and viewer field to return that information to the frontend.
 
@@ -222,7 +222,7 @@ export default async ({ req }) => {
 
 Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`. We can use a `getUser` function (shown in the next step) to return our user's information by passing in our token with `req.get('Authorization')`, our JWT secret, and the prisma client.
 
-### 6. Creating a getUser Function
+### 6. Creating a getUser Function 👶
 
 Because we want to query for user information in our application, we need to get our user's token from the headers.
 
@@ -305,7 +305,7 @@ if (ok) {
 ~~~~
 Lastly, if the token was valid, we query for the user with the ID we got from our token and return it!
 
-### 7. Creating a User Query and Viewer Field
+### 7. Creating a User Query and Viewer Field 🔬
 We can create a viewer field and user query so we are able to query for the currently logged in user's information in our application.
 
 ~~~~
