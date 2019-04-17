@@ -2,7 +2,7 @@
 # Summary
 You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). 
 
-Our application will include allowing a user to log in and register, along with storing and using a JSON Web Token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly generate authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
+Our application will allow a user to log in and register, along with storing and using a JSON Web Token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly generate authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
 
 # Backend
 
