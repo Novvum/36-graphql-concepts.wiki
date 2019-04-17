@@ -2,12 +2,12 @@
 # Summary
 You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). 
 
-Our application will allow a user to log in and register, along with storing and using a JSON Web Token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly generate authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
+Our application will allow users to log in and register, along with storing and using a JSON Web Token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly generate authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
 
 # Backend
 
 ### 1. Installing Our Tools 🛠
-First thing's first, we'll need to install Bcrypt and Json Web Tokens!
+First thing's first, we'll need to install Bcrypt and JSON Web Tokens!
 ~~~~
 yarn add bcrypt jsonwebtoken
 ~~~~
@@ -44,7 +44,7 @@ What we're doing here is creating an object type named `userLoginPayload`. We de
 
 ### 4. Setting up the Login and Signup Mutations 🚪🚶
 
-To set up user registration and login, we create a two new mutation fields, `userLogin` and `userRegister`. We can set the return type to `UserLoginPayload` to return the `User` and a `token`, and our arguments are the username and password collected from a form in the frontend. Here is what the mutations would look like in GraphQL Nexus:
+To set up user registration and login, we create two new mutation fields, `userLogin` and `userRegister`. We can set the return type to `UserLoginPayload` to return the `User` and a `token`, and our arguments are the username and password collected from a form in the frontend. Here is what the mutations would look like in GraphQL Nexus:
 
 ~~~~
 export const userLogin = mutationField('userLogin', {
@@ -106,7 +106,7 @@ const { password, ...user } = await context.prisma.user({
       })
 ~~~~
 
-Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` gets our `User` information from the database, storing the information in `password, ...user`. We've separated the password so it wont be included in our `user` variable or the JSON Web Token data, as shown in the next step.
+Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` gets our `User` information from the database, storing the information in `password, ...user`. We've separated the password so it won't be included in our `user` variable or the JSON Web Token data, as shown in the next step.
 
 ~~~~
 var validpass = await bcrypt.compareSync(args.password, password)
@@ -160,7 +160,7 @@ export const userRegister = mutationField('userRegister', {
 })
 ~~~~
 
-Lets break this up again.
+Let's break this up again.
 
 ~~~~
 const existingUser = await context.prisma.user({
@@ -220,7 +220,7 @@ export default async ({ req }) => {
 }
 ~~~~
 
-Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`. We can use a `getUser` function (shown in the next step) to return our user's information by passing in our token with `req.get('Authorization')`, our JWT secret, and the prisma client.
+Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`. We can use a `getUser` function (shown in the next step) to return our user's information by passing in our token with `req.get('Authorization')`, our JWT secret, and the Prisma client.
 
 ### 6. Creating a getUser Function 👶
 
@@ -349,7 +349,7 @@ const SIGNUP_MUTATION = gql`
 `;
 ~~~~
 
-Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in an username and password while returning any desired information.
+Here is a simple signup mutation that creates a new user when the form is submitted. We are using the `userRegister` function that we created on the backend, and simply passing in a username and password while returning any desired information.
 
 ~~~~
 <Mutation
@@ -411,4 +411,4 @@ const GET_USER = gql`
 
 
 # Conclusion
-And with that, your authentication is now set up! We have now created resolvers to return the desired payload, and   can query for the current logged in user anywhere in the application. If you have any questions or suggestions, feel free to reach out at -link here-. 
+And with that, your authentication is now set up! We have now created resolvers to return the desired payload and can query for the current logged in user anywhere in the application. If you have any questions or suggestions, feel free to reach out at -link here-. 
