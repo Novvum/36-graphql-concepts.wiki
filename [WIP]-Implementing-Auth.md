@@ -1,16 +1,15 @@
 (WORK IN PROGRESS)
 # Summary
-You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using JSON Web Tokens and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using GraphQL Nexus. 
+You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). 
 
-Our application will include allowing a user to log in and register, along with storing and using a token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly store authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
+Our application will include allowing a user to log in and register, along with storing and using a JSON Web Token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly generate authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
 
 # Backend
 
 ### 1. Installing Our Tools 🛠
 First thing's first, we'll need to install Bcrypt and Json Web Tokens!
 ~~~~
-yarn add bcrypt
-yarn add jsonwebtoken
+yarn add bcrypt jsonwebtoken
 ~~~~
 Now you're ready to get started✨
 
@@ -45,7 +44,7 @@ What we're doing here is creating an object type named `userLoginPayload`. We de
 
 ### 4. Setting up the Login and Signup Mutations 🚪🚶
 
-To set up user registration and login, we create a new mutation field.
+To set up user registration and login, we create a two new mutation fields, `userLogin` and `userRegister`. We can set the return type to `UserLoginPayload` to return the `User` and a `token`, and our arguments are the username and password collected from a form in the frontend. Here is what the mutations would look like in GraphQL Nexus:
 
 ~~~~
 export const userLogin = mutationField('userLogin', {
@@ -65,7 +64,7 @@ export const userRegister = mutationField('userRegister', {
 })
 ~~~~
 
-We can set the type to `UserLoginPayload` to return the `User` and a `token`, and our arguments are the username and password collected from a form in the frontend. Both of these fields are essential to register, so we set them as required. After this, a resolver is added to the mutations.
+After this, a resolver is added to the mutations.
 
 ~~~~
 export const userLogin = mutationField('userLogin', {
@@ -107,7 +106,7 @@ const { password, ...user } = await context.prisma.user({
       })
 ~~~~
 
-Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` gets our `User` information from the database, storing the information in `password, ...user`. We've separated the password so it wont be included in our `user` variable or the JSON Web Token data.
+Here, we're trying to get `User` data. `await context.prisma.users({where: {userName: args.username}` gets our `User` information from the database, storing the information in `password, ...user`. We've separated the password so it wont be included in our `user` variable or the JSON Web Token data, as shown in the next step.
 
 ~~~~
 var validpass = await bcrypt.compareSync(args.password, password)
@@ -121,7 +120,7 @@ var validpass = await bcrypt.compareSync(args.password, password)
       return null
 ~~~~
 
-We use Bcrypt to compare to see if our password values are equal, and store the result (a boolean) in `validpass`. If the passwords match, a JWT is generated using our JWT secret from the config file and `user`. (If we didn't separate the password data beforehand, it would have been returned with the user data and stored in the JWT 😱!) Though at last, we're now returning our payload (the `user` data along with the JWT)!
+We use Bcrypt to compare to see if our password values are equal. If the passwords match, a JWT is generated using our JWT secret from the config file and `user`. (If we didn't separate the password data beforehand, it would have been returned with the user data and stored in the JWT 😱!) Though at last, we're now returning our payload (the `user` data along with the JWT)!
 
 The process for registration is relatively similar.
 
@@ -134,12 +133,12 @@ export const userRegister = mutationField('userRegister', {
   },
   resolve: async (root, args, context) => {
     try {
-      const userList = await context.prisma.users({
+      const existingUser = await context.prisma.user({
         where: {
           userName: args.username,
         },
       })
-      if (userList[0]) {
+      if (existingUser) {
         throw new Error('ERROR: Username already used.')
       }
       var hash = bcrypt.hashSync(args.password, 10)
@@ -164,12 +163,12 @@ export const userRegister = mutationField('userRegister', {
 Lets break this up again.
 
 ~~~~
-const userList = await context.prisma.users({
+const existingUser = await context.prisma.user({
         where: {
           userName: args.username,
         },
       })
-      if (userList[0]) {
+      if (existingUser) {
         throw new Error('ERROR: Username already used.')
       }
 ~~~~
@@ -197,9 +196,47 @@ const token = jwt.sign(register, config.jwt.JWT_SECRET)
 
 The payload is generated and returned in the same way as the user login.
 
-### 5. Creating a getUser Query 👶
+### 5. Creating a getUser Function
 
-Our user can now log in and register- but now, we want to be able to get their information from any part of the app we want, with as little hassle as possible.
+Our user can now log in and register! If we wanted to query for user information in our application, we would need to get our user's token from the headers.
+
+~~~~
+export default async (authorization, secrets, prisma: Prisma) => {
+  const bearerLength = 'Bearer '.length
+  if (authorization && authorization.length > bearerLength) {
+    const token = authorization.slice(bearerLength)
+    const { ok, result } = await new Promise(resolve =>
+      jwt.verify(token, secrets.JWT_SECRET, (err, result) => {
+        if (err) {
+          resolve({
+            ok: false,
+            result: err,
+          })
+        } else {
+          resolve({
+            ok: true,
+            result,
+          })
+        }
+      }),
+    )
+    if (ok) {
+      const user = await prisma.user({
+        id: result.id,
+      })
+      return user
+    } else {
+      console.error(result)
+      return null
+    }
+  }
+  return null
+}
+~~~~
+
+### 6. Creating a Viewer Field 👶
+
+Now that we know the identity of our user, we can create a query and viewer field to return that information to the frontend.
 
 Let's start out by adding the current user to the context.
 ~~~~
@@ -233,6 +270,18 @@ t.string('getCurrentUser', {
 ~~~~
 
 We can create a new query, `getCurrentUser`- this returns the value of what we got in our `Context` function, making it so we can now easily query for whatever user is currently logged in!
+
+Lastly, we should add a `viewer` field to our query.
+~~~~
+t.field('viewer', {
+      type: 'User',
+      nullable: true,
+      resolve: (root, args, context) => {
+        return context.currentUser
+      },
+    })
+~~~~
+This simply returns the `currentUser` that we added to our context.
 
 # Frontend
 
