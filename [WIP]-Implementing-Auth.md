@@ -1,8 +1,8 @@
 (WORK IN PROGRESS)
 # Summary
-You've finished coding the skeleton for your application, but it's missing one thing- authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). 
+You've finished coding the skeleton for your application, but it's missing one thing - authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). 
 
-Our application will allow users to log in and register, along with storing and using a JSON Web Token. On the backend, we will go over creating a payload, adding a JWT secret, and setting up login and signup mutations to properly generate authorization headers. In the frontend, we'll see how to pass an authorization token into our headers, and set up our queries to get the current logged in user.
+Our application will allow users to log in and register using JSON Web Tokens. On the backend, we will create a payload, adding a JWT secret, and set up login and signup mutations to properly generate authorization headers. On the frontend, we'll pass an authorization token into our headers, and set up our queries to get the current logged in user.
 
 # Backend
 
@@ -40,7 +40,7 @@ export const UserLoginPayload = objectType({
 })
 ~~~~
 
-What we're doing here is creating an object type named `userLoginPayload`. We define the type as being able to return our `User` field, along with the token that will be generated when the user registers or logs in. 
+What we're doing here is creating an object type named `userLoginPayload`. This type will return our `User` field, along with the token that will be generated when the user registers or logs in. 
 
 ### 4. Setting up the Login and Signup Mutations 🚪🚶
 
