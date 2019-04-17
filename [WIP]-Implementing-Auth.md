@@ -239,7 +239,12 @@ Let's go through this step by step.
 const bearerLength = 'Bearer '.length
   if (authorization && authorization.length > bearerLength) {
     const token = authorization.slice(bearerLength)
+    ...
+  }
+  return null
+}
 ~~~~
+Here we have some basic error checking to see if the token is longer than our `Bearer ` string- If it is, we can extract the token by slicing off the `Bearer ` string.
 
 ~~~~
 const { ok, result } = await new Promise(resolve =>
@@ -255,9 +260,10 @@ const { ok, result } = await new Promise(resolve =>
             result,
           })
         }
-      }),
+      })
     )
 ~~~~
+Now we are verifying the token with our secret, and resolving our promise with whether the passed in token was valid or not, along with the `result` from our JWT (which is our `user` type).
 
 ~~~~
 if (ok) {
@@ -270,9 +276,8 @@ if (ok) {
       return null
     }
   }
-  return null
-}
 ~~~~
+Lastly, if the token was valid, we query for the user with the ID we got from our token and return it!
 
 ### 6. Creating a Viewer Field 👶
 
