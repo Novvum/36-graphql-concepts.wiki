@@ -2,7 +2,7 @@
 # Summary
 You've finished coding the skeleton for your application, but it's missing one thing - authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). We're also using [Prisma](https://www.prisma.io/) as our ORM, but any other ORM or database would work.
 
-This tutorial assumes you have knowledge of GraphQL mutations, queries, resolvers and context- If you don't know GraphQL, [https://howtographql.com](How To GraphQL) is a great place to start.
+This tutorial assumes you have knowledge of GraphQL mutations, queries, resolvers and context- If you don't know GraphQL, [How to GraphQL](https://howtographql.com) is a great place to start.
 
 The final application will allow users to create an account and log in by storing and using a JSON Web Token. JWTs are strings that contain information to transfer between parties, and are a great way to authenticate users because they can securely store user information, and provide a digital signatures.
 
