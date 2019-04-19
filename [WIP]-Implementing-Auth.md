@@ -1,6 +1,6 @@
 (WORK IN PROGRESS)
 # Summary
-You've finished coding the skeleton for your application, but it's missing one thing - authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). 
+You've finished coding the skeleton for your application, but it's missing one thing - authentication. This can be added using [JSON Web Tokens](https://jwt.io/) and Bcrypt. The basis of this tutorial should be similar for most schema construction frameworks, but we will be using [GraphQL Nexus](https://nexus.js.org/). We're also using [Prisma](https://www.prisma.io/) as our ORM, but any other ORM or database would work.
 
 Our application will allow users to log in and register using JSON Web Tokens. On the backend, we will create a payload, add a JWT secret, and set up login and signup mutations to properly generate authorization headers. On the frontend, we'll pass an authorization token into our headers, and set up our queries to get the current logged in user.
 
@@ -220,7 +220,7 @@ export default async ({ req }) => {
 }
 ```
 
-Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`. We can use a `getUser` function (shown in the next step) to return our user's information by passing in our token with `req.get('Authorization')`, our JWT secret, and the Prisma client.
+Here, we're adding the variable `currentUser` of type `User` to be exported from our `Context`. We can use a `getUser` function (we'll go over how to make this function in the next step- in summary, it returns our `User` type) to return our user's information by passing in our token with `req.get('Authorization')` (which fetches our token from our header), our JWT secret, and the Prisma client.
 
 ### 6. Creating a getUser Function 👶
 
