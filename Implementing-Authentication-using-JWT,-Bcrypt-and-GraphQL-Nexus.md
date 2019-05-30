@@ -383,6 +383,8 @@ What our `_confirm` function does is take the `data` we were returned from our m
 
 The process for logging in is extremely similar, we would just swap out our `SIGNUP_MUTATION` with our `LOGIN_MUTATION`. 
 
+As a side note, using localStorage to store our JWT isn’t the best idea in production- you can read more about that [here](https://github.com/howtographql/howtographql/issues/550).
+
 ### 2. Inserting the token into the header 💯
 
 ```typescript
